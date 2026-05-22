@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard — Smart Campus Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/doctor/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <span class="avail-badge <%= doctor.is_available === 'YES' ? 'avail-yes' : 'avail-no' %>">
+            <%= doctor.is_available === 'YES' ? '● Available' : '● Unavailable' %>
+        </span>
+        <a href="/doctor/dashboard" class="active">Dashboard</a>
+        <a href="/doctor/appointments">Appointments</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="info-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+            <div>
+                <h2>👨‍⚕️ Dr. <%= doctor.full_name %></h2>
+                <p><strong><%= doctor.specialization %></strong> &mdash; <%= doctor.department_name %> &mdash; Room <%= doctor.room_no || 'N/A' %></p>
+            </div>
+            <form method="POST" action="/doctor/toggle-availability">
+                <button type="submit" class="btn <%= doctor.is_available === 'YES' ? 'btn-warning' : 'btn-success' %>">
+                    <%= doctor.is_available === 'YES' ? '⏸ Set Unavailable' : '▶ Set Available' %>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="stat-box blue">
+            <h3>Today's Appointments</h3>
+            <p><%= todayCount %></p>
+            <div class="stat-label">Scheduled for today</div>
+        </div>
+        <div class="stat-box orange">
+            <h3>Pending Bookings</h3>
+            <p><%= pendingCount %></p>
+            <div class="stat-label">Awaiting visit</div>
+        </div>
+    </div>
+
+    <!-- Health Alerts -->
+    <% if (healthAlerts.length > 0) { %>
+    <div class="card">
+        <div class="card-title" style="color:#e65100;">⚠ Health Alerts for Your Patients</div>
+        <% healthAlerts.forEach(alert => { %>
+        <div class="health-alert-item">
+            <strong><%= alert.student_name %></strong> — <%= alert.alert_type %><br>
+            <span style="font-size:13px; color:#555;"><%= alert.alert_message %></span>
+            <span style="float:right; font-size:12px; color:#999;"><%= new Date(alert.created_at).toLocaleDateString('en-IN') %></span>
+        </div>
+        <% }) %>
+    </div>
+    <% } %>
+
+    <!-- Low Stock -->
+    <div class="card">
+        <div class="card-title">💊 Medicine Stock Status</div>
+        <% if (lowStock.length === 0) { %>
+            <div class="alert alert-success">✅ All medicines are sufficiently stocked.</div>
+        <% } else { %>
+            <div class="low-stock-alert">
+                <strong style="color:#e65100;">⚠ Low Stock Medicines:</strong>
+                <ul style="margin:8px 0 0 0; padding-left:18px;">
+                    <% lowStock.forEach(med => { %>
+                        <li><strong><%= med.medicine_name %></strong> — Stock: <%= med.quantity_in_stock %></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="card">
+        <div class="quick-actions">
+            <a class="link-button" href="/doctor/appointments">📅 Manage Appointments</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

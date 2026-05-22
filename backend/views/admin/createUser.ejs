@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create User</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Create User</h2>
+
+    <form method="POST" action="/admin/create-user">
+
+        <label>Username:</label>
+        <input type="text" name="username" required>
+
+        <label>Password:</label>
+        <input type="password" name="password" required>
+
+        <label>Role:</label>
+        <select name="role" id="role" required onchange="toggleRef()">
+            <option value="">Select Role</option>
+            <option value="STUDENT">Student</option>
+            <option value="DOCTOR">Doctor</option>
+        </select>
+
+        <!-- STUDENT DROPDOWN -->
+        <div id="studentSelect" style="display:none;">
+            <label>Select Student:</label>
+            <select name="student_id" id="studentSelectInput" disabled>
+                <option value="">Select Student</option>
+                <% students.forEach(s => { %>
+                    <option value="<%= s.student_id %>">
+                        <%= s.full_name %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <!-- DOCTOR DROPDOWN -->
+        <div id="doctorSelect" style="display:none;">
+            <label>Select Doctor:</label>
+            <select name="doctor_id" id="doctorSelectInput" disabled>
+                <option value="">Select Doctor</option>
+                <% doctors.forEach(d => { %>
+                    <option value="<%= d.doctor_id %>">
+                        <%= d.full_name %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <br>
+        <button type="submit">Create User</button>
+
+    </form>
+</div>
+
+<script>
+function toggleRef()
+{
+    const role = document.getElementById("role").value;
+
+    const studentDiv = document.getElementById("studentSelect");
+    const doctorDiv = document.getElementById("doctorSelect");
+
+    const studentInput = document.getElementById("studentSelectInput");
+    const doctorInput = document.getElementById("doctorSelectInput");
+
+    if (role === "STUDENT")
+    {
+        studentDiv.style.display = "block";
+        doctorDiv.style.display = "none";
+
+        studentInput.disabled = false;
+        doctorInput.disabled = true;
+    }
+    else if (role === "DOCTOR")
+    {
+        studentDiv.style.display = "none";
+        doctorDiv.style.display = "block";
+
+        studentInput.disabled = true;
+        doctorInput.disabled = false;
+    }
+    else
+    {
+        studentDiv.style.display = "none";
+        doctorDiv.style.display = "none";
+
+        studentInput.disabled = true;
+        doctorInput.disabled = true;
+    }
+}
+</script>
+
+</body>
+</html>

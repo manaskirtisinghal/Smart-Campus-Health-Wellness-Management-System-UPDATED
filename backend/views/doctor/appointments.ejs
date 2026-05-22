@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments — Doctor</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/doctor/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/doctor/dashboard">Dashboard</a>
+        <a href="/doctor/appointments" class="active">Appointments</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>📅 All Appointments</h2>
+    </div>
+
+    <div class="card">
+        <form method="GET" action="/doctor/appointments" class="filter-bar">
+            <div class="filter-group">
+                <label>Search Student / Reason</label>
+                <input type="text" name="search" value="<%= search %>" placeholder="Student name or reason...">
+            </div>
+            <div class="filter-group">
+                <label>Status</label>
+                <select name="status_filter">
+                    <option value="ALL"      <%= status_filter === 'ALL'       ? 'selected' : '' %>>All</option>
+                    <option value="BOOKED"   <%= status_filter === 'BOOKED'    ? 'selected' : '' %>>Booked</option>
+                    <option value="COMPLETED"<%= status_filter === 'COMPLETED' ? 'selected' : '' %>>Completed</option>
+                    <option value="CANCELLED"<%= status_filter === 'CANCELLED' ? 'selected' : '' %>>Cancelled</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Date</label>
+                <input type="date" name="date_filter" value="<%= date_filter %>">
+            </div>
+            <button type="submit" class="btn">🔍 Filter</button>
+            <a href="/doctor/appointments" class="btn btn-secondary">Reset</a>
+        </form>
+
+        <% if (appointments.length === 0) { %>
+            <div class="empty-state"><div class="empty-icon">📅</div><p>No appointments found matching your filters.</p></div>
+        <% } else { %>
+            <p class="result-count">Showing <%= appointments.length %> appointment(s)</p>
+            <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th><th>Time</th><th>Student</th><th>Reason</th>
+                        <th>Status</th><th>Action</th><th>Prescription</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% appointments.forEach(a => { %>
+                    <tr>
+                        <td><%= a.appointment_date_display %></td>
+                        <td><%= a.appointment_time_display %></td>
+                        <td>
+                            <strong><%= a.student_name %></strong><br>
+                            <span style="font-size:12px; color:#777;">
+                                BG: <%= a.blood_group || 'N/A' %> &nbsp;|&nbsp; <%= a.phone %>
+                            </span>
+                        </td>
+                        <td><%= a.reason %></td>
+                        <td>
+                            <% if (a.status === 'BOOKED') { %>
+                                <span class="badge badge-booked">BOOKED</span>
+                            <% } else if (a.status === 'COMPLETED') { %>
+                                <span class="badge badge-completed">COMPLETED</span>
+                            <% } else { %>
+                                <span class="badge badge-cancelled">CANCELLED</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <% if (a.status === 'BOOKED') { %>
+                                <form action="/doctor/appointments/<%= a.appointment_id %>/complete" method="POST">
+                                    <button type="submit" class="btn btn-success btn-sm">✔ Complete</button>
+                                </form>
+                            <% } else if (a.status === 'COMPLETED') { %>
+                                <a class="link-button btn-sm" href="/doctor/records/view/<%= a.appointment_id %>">View Record</a>
+                            <% } else { %>
+                                <span style="color:#bbb; font-size:12px;">—</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <% if (a.status === 'COMPLETED') { %>
+                                <a class="link-button btn-sm" href="/doctor/prescriptions/view/<%= a.record_id %>">View Rx</a>
+                            <% } else { %>
+                                <span style="color:#bbb; font-size:12px;">—</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Smart Campus Health System</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a2d6e 0%, #1565c0 55%, #1e88e5 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .login-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+        .login-card {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.28);
+            padding: 40px 44px;
+            width: 100%;
+            max-width: 430px;
+        }
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-logo .logo-icon {
+            font-size: 52px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .login-logo h1 {
+            font-size: 19px;
+            margin: 0;
+            color: #0d47a1;
+            line-height: 1.35;
+            font-weight: 700;
+        }
+        .login-logo p {
+            margin: 6px 0 0 0;
+            font-size: 13px;
+            color: #888;
+        }
+        .login-divider {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 22px 0;
+        }
+        .demo-box {
+            background: #f5f8ff;
+            border: 1px solid #d0dcf0;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #555;
+        }
+        .demo-box strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #0d47a1;
+            font-size: 13px;
+        }
+        .demo-box p { margin: 4px 0; }
+        .demo-box code {
+            background: #e8edf8;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #1a3e7c;
+        }
+        .navbar {
+            background: rgba(0,0,0,0.18);
+            box-shadow: none;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar-brand { color: white !important; }
+        .login-submit {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 10px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/login">
+        <span class="brand-icon">🏥</span>
+        Smart Campus Health &amp; Wellness Management System
+    </a>
+</div>
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-logo">
+            <span class="logo-icon">🏥</span>
+            <h1>Smart Campus Health System</h1>
+            <p>Secure role-based access portal</p>
+        </div>
+
+        <% if (error) { %>
+            <div class="alert alert-error">⚠ <%= error %></div>
+        <% } %>
+
+        <form action="/login" method="POST">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text"
+                   placeholder="Enter your username" required autocomplete="username">
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   placeholder="Enter your password" required autocomplete="current-password">
+
+            <button type="submit" class="btn login-submit">🔐 Login</button>
+        </form>
+
+        <!-- <div class="demo-box">
+            <strong>Demo Credentials</strong>
+            <p>👤 Admin: <code>admin</code> / <code>admin123</code></p>
+            <p>🎓 Student: <code>student101</code> / <code>123</code></p>
+            <p>⚕ Doctor: <code>doctor201</code> / <code>123</code></p>
+        </div> -->
+    </div>
+</div>
+</body>
+</html>

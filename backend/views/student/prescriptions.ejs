@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Prescriptions — Smart Campus Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/student/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/student/dashboard">Dashboard</a>
+        <a href="/student/appointments">Appointments</a>
+        <a href="/student/records">Records</a>
+        <a href="/student/prescriptions" class="active">Prescriptions</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>💊 My Prescriptions</h2>
+        <button onclick="window.print()" class="btn btn-secondary no-print">🖨 Print</button>
+    </div>
+
+    <% if (prescriptions.length === 0) { %>
+        <div class="card">
+            <div class="empty-state">
+                <div class="empty-icon">💊</div>
+                <p>No prescriptions available yet.</p>
+            </div>
+        </div>
+    <% } else { %>
+
+    <%
+        let currentId = null;
+        let total = 0;
+        let currentPayStatus = 'UNPAID';
+        let currentPrescId = null;
+    %>
+
+    <% prescriptions.forEach((p, index) => { %>
+
+        <% if (currentId !== p.prescription_id) { %>
+
+            <% if (currentId !== null) { %>
+                    </tbody>
+                </table>
+                <div class="payment-status-bar">
+                    <div class="total-box" style="text-align:left; margin:0;">
+                        Total: ₹<%= total.toFixed(2) %>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="badge badge-<%= currentPayStatus === 'PAID' ? 'paid' : 'unpaid' %>" style="font-size:13px; padding:5px 14px;">
+                            <%= currentPayStatus === 'PAID' ? '✔ PAID' : '⚠ UNPAID' %>
+                        </span>
+                        <form method="POST" action="/student/prescriptions/<%= currentPrescId %>/toggle-payment" class="no-print">
+                            <button type="submit" class="btn btn-sm <%= currentPayStatus === 'PAID' ? 'btn-warning' : 'btn-success' %>">
+                                <%= currentPayStatus === 'PAID' ? 'Mark Unpaid' : 'Mark as Paid' %>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+
+            <% currentId = p.prescription_id; %>
+            <% total = 0; %>
+            <% currentPayStatus = p.payment_status || 'UNPAID'; %>
+            <% currentPrescId = p.prescription_id; %>
+
+            <div class="bill-card">
+                <div class="bill-header">
+                    <h3>Dr. <%= p.doctor_name %></h3>
+                    <p><strong>Date:</strong> <%= p.issued_date_display %> &nbsp;|&nbsp; <strong>Diagnosis:</strong> <%= p.diagnosis %></p>
+                    <% if (p.instructions) { %>
+                    <p><strong>Instructions:</strong> <%= p.instructions %></p>
+                    <% } %>
+                </div>
+                <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Dosage</th>
+                            <th>Duration</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        <% } %>
+
+        <%
+            const subtotal = Number(p.cost || 0);
+            const qty = Number(p.quantity || 0);
+            const price = qty ? subtotal / qty : 0;
+            total += subtotal;
+        %>
+
+        <tr>
+            <td><%= p.medicine_name || 'N/A' %></td>
+            <td><%= p.dosage || '—' %></td>
+            <td><%= p.duration_days ? p.duration_days + ' days' : '—' %></td>
+            <td><%= qty || '—' %></td>
+            <td>₹<%= price.toFixed(2) %></td>
+            <td>₹<%= subtotal.toFixed(2) %></td>
+        </tr>
+
+        <% if (index === prescriptions.length - 1) { %>
+                    </tbody>
+                </table>
+                </div>
+                <div class="payment-status-bar">
+                    <div class="total-box" style="text-align:left; margin:0;">
+                        Total: ₹<%= total.toFixed(2) %>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="badge badge-<%= currentPayStatus === 'PAID' ? 'paid' : 'unpaid' %>" style="font-size:13px; padding:5px 14px;">
+                            <%= currentPayStatus === 'PAID' ? '✔ PAID' : '⚠ UNPAID' %>
+                        </span>
+                        <form method="POST" action="/student/prescriptions/<%= currentPrescId %>/toggle-payment" class="no-print">
+                            <button type="submit" class="btn btn-sm <%= currentPayStatus === 'PAID' ? 'btn-warning' : 'btn-success' %>">
+                                <%= currentPayStatus === 'PAID' ? 'Mark Unpaid' : 'Mark as Paid' %>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+    <% }) %>
+
+    <% } %>
+</div>
+</body>
+</html>

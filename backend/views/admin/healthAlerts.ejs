@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Alerts — Admin</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/students">Students</a>
+        <a href="/admin/doctors">Doctors</a>
+        <a href="/admin/health-alerts" class="active">Health Alerts</a>
+        <a href="/admin/report">Report</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>🚨 Health Alerts</h2>
+    </div>
+
+    <div class="card">
+        <% const openAlerts = alerts.filter(a => a.status === 'OPEN'); %>
+        <% const resolvedAlerts = alerts.filter(a => a.status === 'RESOLVED'); %>
+
+        <% if (openAlerts.length > 0) { %>
+            <div class="report-section-title" style="color:#e65100;">⚠ Open Alerts (<%= openAlerts.length %>)</div>
+            <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr><th>Alert ID</th><th>Student</th><th>Blood Group</th><th>Type</th><th>Message</th><th>Diagnosis</th><th>Created</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    <% openAlerts.forEach(a => { %>
+                    <tr>
+                        <td><%= a.alert_id %></td>
+                        <td><strong><%= a.student_name %></strong></td>
+                        <td><span class="badge badge-booked"><%= a.blood_group || 'N/A' %></span></td>
+                        <td><%= a.alert_type %></td>
+                        <td><%= a.alert_message %></td>
+                        <td><%= a.diagnosis %></td>
+                        <td><%= new Date(a.created_at).toLocaleDateString('en-IN') %></td>
+                        <td>
+                            <form method="POST" action="/admin/health-alerts/<%= a.alert_id %>/resolve">
+                                <button type="submit" class="btn btn-success btn-sm">✔ Resolve</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+        <% } else { %>
+            <div class="alert alert-success">✅ No open health alerts. All clear.</div>
+        <% } %>
+
+        <% if (resolvedAlerts.length > 0) { %>
+            <div class="report-section-title" style="margin-top:24px;">✅ Resolved Alerts (<%= resolvedAlerts.length %>)</div>
+            <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr><th>Alert ID</th><th>Student</th><th>Type</th><th>Message</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    <% resolvedAlerts.forEach(a => { %>
+                    <tr>
+                        <td><%= a.alert_id %></td>
+                        <td><%= a.student_name %></td>
+                        <td><%= a.alert_type %></td>
+                        <td><%= a.alert_message %></td>
+                        <td><span class="badge badge-resolved">RESOLVED</span></td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+        <% } %>
+
+        <% if (alerts.length === 0) { %>
+            <div class="empty-state"><div class="empty-icon">🔔</div><p>No health alerts found.</p></div>
+        <% } %>
+    </div>
+</div>
+</body>
+</html>

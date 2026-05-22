@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Prescription</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/doctor/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/doctor/dashboard">Dashboard</a>
+        <a href="/doctor/appointments">Appointments</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+<div class="container" style="max-width:700px;">
+    <div class="breadcrumb"><a href="/doctor/appointments">Appointments</a> <span>›</span> Add Prescription</div>
+    <div class="card">
+        <div class="card-title">💊 Add Prescription</div>
+        <div class="alert alert-info" style="margin-bottom:18px;">
+            <strong>Patient:</strong> <%= record.student_name %> &nbsp;|&nbsp;
+            <strong>Diagnosis:</strong> <%= record.diagnosis %>
+        </div>
+        <form action="/doctor/prescriptions" method="POST">
+            <input type="hidden" name="record_id" value="<%= record.record_id %>">
+            <label>Instructions</label>
+            <textarea name="instructions" placeholder="Write medication and care instructions here..."></textarea>
+            <label>Select Medicine *</label>
+            <select name="medicine_id" required>
+                <option value="">-- Select a Medicine --</option>
+                <% medicines.forEach(m => { %>
+                    <option value="<%= m.medicine_id %>" <%= m.quantity_in_stock === 0 ? 'disabled' : '' %>>
+                        <%= m.medicine_name %> (Stock: <%= m.quantity_in_stock %>)<%= m.quantity_in_stock === 0 ? ' — OUT OF STOCK' : '' %>
+                    </option>
+                <% }) %>
+            </select>
+            <div class="form-row">
+                <div>
+                    <label>Dosage *</label>
+                    <input type="text" name="dosage" placeholder="e.g. 1 tablet twice a day" required>
+                </div>
+                <div>
+                    <label>Duration (days) *</label>
+                    <input type="number" name="duration_days" min="1" required placeholder="5">
+                </div>
+            </div>
+            <label>Quantity *</label>
+            <input type="number" name="quantity" min="1" required placeholder="10">
+            <div style="display:flex; gap:10px; margin-top:4px;">
+                <button type="submit" class="btn">💾 Save Prescription</button>
+                <a class="link-button btn-secondary" href="/doctor/appointments">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

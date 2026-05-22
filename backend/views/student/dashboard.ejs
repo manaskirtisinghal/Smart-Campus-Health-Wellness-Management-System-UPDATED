@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard — Smart Campus Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/student/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/student/dashboard" class="active">Dashboard</a>
+        <a href="/student/appointments">Appointments</a>
+        <a href="/student/records">Records</a>
+        <a href="/student/prescriptions">Prescriptions</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="info-card">
+        <h2>👋 Welcome, <%= student.full_name %></h2>
+        <div class="detail-grid" style="margin-top:12px;">
+            <div class="detail-item"><strong>Email</strong><span><%= student.email %></span></div>
+            <div class="detail-item"><strong>Phone</strong><span><%= student.phone %></span></div>
+            <div class="detail-item"><strong>Blood Group</strong><span><%= student.blood_group || 'N/A' %></span></div>
+            <div class="detail-item"><strong>Hostel Block</strong><span><%= student.hostel_block || 'N/A' %></span></div>
+        </div>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="stat-box blue">
+            <h3>Active Bookings</h3>
+            <p><%= activeAppointments %></p>
+            <div class="stat-label"><a href="/student/appointments" style="color:#1565c0;">View →</a></div>
+        </div>
+        <div class="stat-box green">
+            <h3>Completed Visits</h3>
+            <p><%= completedAppointments %></p>
+        </div>
+        <div class="stat-box <%= unpaidBills > 0 ? 'red' : 'green' %>">
+            <h3>Unpaid Bills</h3>
+            <p><%= unpaidBills %></p>
+            <div class="stat-label"><a href="/student/prescriptions" style="color:inherit;">View →</a></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">⚡ Quick Actions</div>
+        <div class="quick-actions">
+            <a class="link-button" href="/appointments/book">➕ Book Appointment</a>
+            <a class="link-button btn-secondary" href="/student/appointments">📅 My Appointments</a>
+            <a class="link-button btn-secondary" href="/student/records">🩺 Medical Records</a>
+            <a class="link-button btn-secondary" href="/student/prescriptions">💊 Prescriptions</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

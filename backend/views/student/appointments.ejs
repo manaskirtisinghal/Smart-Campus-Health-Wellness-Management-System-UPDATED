@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments — Smart Campus Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/student/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/student/dashboard">Dashboard</a>
+        <a href="/student/appointments" class="active">Appointments</a>
+        <a href="/student/records">Records</a>
+        <a href="/student/prescriptions">Prescriptions</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>📅 My Appointments</h2>
+        <a href="/appointments/book" class="btn">➕ Book New Appointment</a>
+    </div>
+
+    <!-- Upcoming -->
+    <div class="card">
+        <div class="card-title">🕐 Upcoming Appointments</div>
+        <% if (upcoming.length === 0) { %>
+            <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <p>No upcoming appointments. <a href="/appointments/book">Book one now</a>.</p>
+            </div>
+        <% } else { %>
+            <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th><th>Time</th><th>Doctor</th><th>Department</th>
+                        <th>Reason</th><th>Status</th><th>Mode</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% upcoming.forEach(a => { %>
+                    <tr>
+                        <td><%= a.appointment_date %></td>
+                        <td><%= a.appointment_time %></td>
+                        <td>Dr. <%= a.doctor_name %></td>
+                        <td><%= a.department_name %></td>
+                        <td><%= a.reason %></td>
+                        <td><span class="badge badge-booked">BOOKED</span></td>
+                        <td><span style="font-size:12px; color:#666;"><%= a.booking_mode %></span></td>
+                        <td>
+                            <form method="POST" action="/appointments/<%= a.appointment_id %>/cancel"
+                                  onsubmit="return confirm('Are you sure you want to cancel this appointment?')">
+                                <button class="btn btn-danger btn-sm"
+                                    <%= a.record_id ? "disabled style='opacity:0.5; cursor:not-allowed;'" : "" %>>
+                                    ✘ Cancel
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Past -->
+    <div class="card">
+        <div class="card-title">📂 Past / Closed Appointments</div>
+        <% if (past.length === 0) { %>
+            <div class="empty-state"><p>No past appointments.</p></div>
+        <% } else { %>
+            <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th><th>Time</th><th>Doctor</th><th>Department</th>
+                        <th>Reason</th><th>Status</th><th>Mode</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% past.forEach(a => { %>
+                    <tr>
+                        <td><%= a.appointment_date %></td>
+                        <td><%= a.appointment_time %></td>
+                        <td>Dr. <%= a.doctor_name %></td>
+                        <td><%= a.department_name %></td>
+                        <td><%= a.reason %></td>
+                        <td>
+                            <% if (a.status === 'COMPLETED') { %>
+                                <span class="badge badge-completed">COMPLETED</span>
+                            <% } else if (a.status === 'CANCELLED') { %>
+                                <span class="badge badge-cancelled">CANCELLED</span>
+                            <% } else { %>
+                                <span class="badge badge-booked"><%= a.status %></span>
+                            <% } %>
+                        </td>
+                        <td><span style="font-size:12px; color:#666;"><%= a.booking_mode %></span></td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+</body>
+</html>

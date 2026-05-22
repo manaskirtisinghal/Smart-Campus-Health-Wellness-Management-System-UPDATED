@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Record</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/doctor/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/doctor/dashboard">Dashboard</a>
+        <a href="/doctor/appointments">Appointments</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+<div class="container">
+    <div class="breadcrumb"><a href="/doctor/appointments">Appointments</a> <span>›</span> Medical Record</div>
+    <div class="card">
+        <div class="card-title">🩺 Medical Record</div>
+        <div class="detail-grid">
+            <div class="detail-item"><strong>Student</strong><span><%= record.student_name %></span></div>
+            <div class="detail-item"><strong>Doctor</strong><span><%= record.doctor_name %></span></div>
+            <div class="detail-item"><strong>Date</strong><span><%= record.appointment_date %></span></div>
+            <div class="detail-item"><strong>Time</strong><span><%= record.appointment_time %></span></div>
+        </div>
+        <hr>
+        <div class="detail-grid">
+            <div class="detail-item"><strong>Diagnosis</strong><span><%= record.diagnosis %></span></div>
+            <div class="detail-item"><strong>Blood Pressure</strong><span><%= record.blood_pressure || 'N/A' %></span></div>
+            <div class="detail-item"><strong>Temperature (°F)</strong><span><%= record.temperature || 'N/A' %></span></div>
+            <div class="detail-item"><strong>Weight (kg)</strong><span><%= record.weight_kg || 'N/A' %></span></div>
+            <div class="detail-item"><strong>Remarks</strong><span><%= record.remarks || 'N/A' %></span></div>
+            <div class="detail-item"><strong>Follow Up Required</strong>
+                <span>
+                    <% if (record.follow_up_required === 'YES') { %>
+                        <span class="badge badge-pending">YES</span>
+                    <% } else { %>
+                        No
+                    <% } %>
+                </span>
+            </div>
+        </div>
+        <br>
+        <a class="link-button btn-secondary" href="/doctor/appointments">← Back to Appointments</a>
+    </div>
+</div>
+</body>
+</html>

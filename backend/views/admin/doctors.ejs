@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors — Admin</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/students">Students</a>
+        <a href="/admin/doctors" class="active">Doctors</a>
+        <a href="/admin/health-alerts">Health Alerts</a>
+        <a href="/admin/report">Report</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>👨‍⚕️ Doctor Management</h2>
+    </div>
+
+    <div class="card">
+        <% if (doctors.length === 0) { %>
+            <div class="empty-state"><p>No doctors found.</p></div>
+        <% } else { %>
+        <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Name</th><th>Specialization</th><th>Department</th>
+                    <th>Phone</th><th>Room</th><th>Availability</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% doctors.forEach(d => { %>
+                <tr>
+                    <td><%= d.doctor_id %></td>
+                    <td><strong>Dr. <%= d.full_name %></strong></td>
+                    <td><%= d.specialization %></td>
+                    <td><%= d.department_name %></td>
+                    <td><%= d.phone %></td>
+                    <td><%= d.room_no || 'N/A' %></td>
+                    <td>
+                        <% if (d.is_available === 'YES') { %>
+                            <span class="badge badge-avail">✔ Available</span>
+                        <% } else { %>
+                            <span class="badge badge-unavail">✘ Unavailable</span>
+                        <% } %>
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <a class="link-button btn-sm" href="/admin/doctors/<%= d.doctor_id %>">Details</a>
+                        <form class="avail-toggle-form" method="POST" action="/admin/doctors/<%= d.doctor_id %>/toggle-availability">
+                            <button type="submit" class="btn btn-sm <%= d.is_available === 'YES' ? 'btn-warning' : 'btn-success' %>">
+                                <%= d.is_available === 'YES' ? '⏸ Disable' : '▶ Enable' %>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+</body>
+</html>

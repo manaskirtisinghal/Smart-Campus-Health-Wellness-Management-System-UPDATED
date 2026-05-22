@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Medical Record</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/doctor/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/doctor/dashboard">Dashboard</a>
+        <a href="/doctor/appointments">Appointments</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+<div class="container" style="max-width:700px;">
+    <div class="breadcrumb"><a href="/doctor/appointments">Appointments</a> <span>›</span> Add Medical Record</div>
+    <div class="card">
+        <div class="card-title">🩺 Add Medical Record</div>
+        <div class="alert alert-info" style="margin-bottom:18px;">
+            <strong>Patient:</strong> <%= appointment.student_name %> &nbsp;|&nbsp;
+            <strong>Date:</strong> <%= appointment.appointment_date_display %> &nbsp;|&nbsp;
+            <strong>Reason:</strong> <%= appointment.reason %>
+        </div>
+        <form action="/doctor/records" method="POST">
+            <input type="hidden" name="appointment_id" value="<%= appointment.appointment_id %>">
+            <label>Diagnosis *</label>
+            <input type="text" name="diagnosis" required placeholder="Enter diagnosis">
+            <div class="form-row">
+                <div>
+                    <label>Blood Pressure</label>
+                    <input type="text" name="blood_pressure" placeholder="e.g. 120/80">
+                </div>
+                <div>
+                    <label>Temperature (°F)</label>
+                    <input type="number" step="0.1" name="temperature" placeholder="98.6">
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label>Weight (kg)</label>
+                    <input type="number" step="0.01" name="weight_kg" placeholder="65.00">
+                </div>
+                <div>
+                    <label>Follow Up Required</label>
+                    <select name="follow_up_required">
+                        <option value="NO">NO</option>
+                        <option value="YES">YES — Alert will be created</option>
+                    </select>
+                </div>
+            </div>
+            <label>Remarks</label>
+            <textarea name="remarks" placeholder="Additional notes or remarks..."></textarea>
+            <button type="submit" class="btn">💾 Save Record & Continue to Prescription</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Smart Campus Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard">
+        <span class="brand-icon">🏥</span>
+        Smart Campus Health System
+    </a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard" class="active">Dashboard</a>
+        <a href="/admin/students">Students</a>
+        <a href="/admin/doctors">Doctors</a>
+        <a href="/admin/health-alerts">
+            Health Alerts
+            <% if (stats.openAlerts > 0) { %>
+                <span class="badge badge-open" style="margin-left:4px"><%= stats.openAlerts %></span>
+            <% } %>
+        </a>
+        <a href="/admin/create-user">➕ Create User</a>
+        <a href="/admin/report">Report</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h1>📊 Admin Dashboard</h1>
+        <span style="color:#666; font-size:13px;">Welcome, <strong><%= user.username %></strong></span>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-4">
+        <div class="stat-box blue">
+            <h3>Total Students</h3>
+            <p><%= stats.studentCount %></p>
+            <div class="stat-label"><a href="/admin/students" style="color:#1565c0;">View all →</a></div>
+        </div>
+        <div class="stat-box teal">
+            <h3>Total Doctors</h3>
+            <p><%= stats.doctorCount %></p>
+            <div class="stat-label"><a href="/admin/doctors" style="color:#00695c;">View all →</a></div>
+        </div>
+        <div class="stat-box green">
+            <h3>Completed</h3>
+            <p><%= stats.completedCount %></p>
+            <div class="stat-label">Appointments</div>
+        </div>
+        <div class="stat-box orange">
+            <h3>Active Bookings</h3>
+            <p><%= stats.bookedCount %></p>
+            <div class="stat-label">Pending visits</div>
+        </div>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="stat-box red">
+            <h3>Cancelled</h3>
+            <p><%= stats.cancelledCount %></p>
+            <div class="stat-label">Appointments</div>
+        </div>
+        <div class="stat-box blue">
+            <h3>Total Appointments</h3>
+            <p><%= stats.appointmentCount %></p>
+        </div>
+        <div class="stat-box orange">
+            <h3>Open Health Alerts</h3>
+            <p><%= stats.openAlerts %></p>
+            <div class="stat-label"><a href="/admin/health-alerts" style="color:#e65100;">Review →</a></div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-title">📈 Monthly Appointments (Last 6 Months)</div>
+            <div class="chart-wrapper">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">🥧 Appointments by Status</div>
+            <div class="chart-wrapper">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🏢 Appointments by Department</div>
+        <div class="chart-wrapper">
+            <canvas id="deptChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Appointments -->
+    <div class="card">
+        <div class="card-title">🕒 Recent Appointments</div>
+        <% if (recentAppointments.length === 0) { %>
+            <div class="empty-state"><div class="empty-icon">📅</div><p>No appointments yet.</p></div>
+        <% } else { %>
+        <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Doctor</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% recentAppointments.forEach(a => { %>
+                <tr>
+                    <td><%= a.appt_date %></td>
+                    <td><%= a.student_name %></td>
+                    <td><%= a.doctor_name %></td>
+                    <td><%= a.reason %></td>
+                    <td>
+                        <% if (a.status === 'BOOKED') { %>
+                            <span class="badge badge-booked">BOOKED</span>
+                        <% } else if (a.status === 'COMPLETED') { %>
+                            <span class="badge badge-completed">COMPLETED</span>
+                        <% } else { %>
+                            <span class="badge badge-cancelled">CANCELLED</span>
+                        <% } %>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+const monthlyData = <%- JSON.stringify(monthlyStats) %>;
+const statusData  = <%- JSON.stringify(statusStats) %>;
+const deptData    = <%- JSON.stringify(deptStats) %>;
+
+const COLORS = ['#1565c0','#2e7d32','#c62828','#e65100','#6a1b9a','#00695c'];
+
+// Monthly chart
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: monthlyData.map(d => d.month),
+        datasets: [{
+            label: 'Appointments',
+            data: monthlyData.map(d => d.total),
+            backgroundColor: '#1565c0',
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f0f0f0' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// Status doughnut
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: statusData.map(d => d.status),
+        datasets: [{
+            data: statusData.map(d => d.total),
+            backgroundColor: ['#1565c0','#2e7d32','#c62828'],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 12 } } }
+        },
+        cutout: '60%'
+    }
+});
+
+// Department bar
+new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: {
+        labels: deptData.map(d => d.department_name),
+        datasets: [{
+            label: 'Appointments',
+            data: deptData.map(d => d.total),
+            backgroundColor: COLORS,
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f0f0f0' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+</body>
+</html>

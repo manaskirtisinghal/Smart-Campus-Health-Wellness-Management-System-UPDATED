@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. <%= doctor.full_name %> — Detail</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/students">Students</a>
+        <a href="/admin/doctors" class="active">Doctors</a>
+        <a href="/admin/health-alerts">Health Alerts</a>
+        <a href="/admin/report">Report</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="breadcrumb">
+        <a href="/admin/doctors">Doctors</a> <span>›</span> Dr. <%= doctor.full_name %>
+    </div>
+
+    <div class="info-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+            <div>
+                <h2>👨‍⚕️ Dr. <%= doctor.full_name %></h2>
+                <p><%= doctor.specialization %> &mdash; <%= doctor.department_name %></p>
+            </div>
+            <div>
+                <% if (doctor.is_available === 'YES') { %>
+                    <span class="badge badge-avail" style="font-size:13px; padding:6px 14px;">✔ Available</span>
+                <% } else { %>
+                    <span class="badge badge-unavail" style="font-size:13px; padding:6px 14px;">✘ Unavailable</span>
+                <% } %>
+                <form class="avail-toggle-form" method="POST" action="/admin/doctors/<%= doctor.doctor_id %>/toggle-availability" style="display:inline; margin-left:8px;">
+                    <button type="submit" class="btn btn-sm <%= doctor.is_available === 'YES' ? 'btn-warning' : 'btn-success' %>">
+                        <%= doctor.is_available === 'YES' ? '⏸ Disable' : '▶ Enable' %>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="detail-grid" style="margin-top:14px;">
+            <div class="detail-item"><strong>Doctor ID</strong><span><%= doctor.doctor_id %></span></div>
+            <div class="detail-item"><strong>Gender</strong><span><%= doctor.gender %></span></div>
+            <div class="detail-item"><strong>Phone</strong><span><%= doctor.phone %></span></div>
+            <div class="detail-item"><strong>Email</strong><span><%= doctor.email %></span></div>
+            <div class="detail-item"><strong>Room No</strong><span><%= doctor.room_no || 'N/A' %></span></div>
+            <div class="detail-item"><strong>Department</strong><span><%= doctor.department_name %></span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📅 Recent Appointments (Last 20)</div>
+        <% if (appointments.length === 0) { %>
+            <div class="empty-state"><p>No appointments found.</p></div>
+        <% } else { %>
+        <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr><th>Date</th><th>Time</th><th>Student</th><th>Reason</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                <% appointments.forEach(a => { %>
+                <tr>
+                    <td><%= a.appt_date %></td>
+                    <td><%= a.appt_time %></td>
+                    <td><%= a.student_name %></td>
+                    <td><%= a.reason %></td>
+                    <td><span class="badge badge-<%= a.status.toLowerCase() %>"><%= a.status %></span></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+    </div>
+
+    <a href="/admin/doctors" class="btn btn-secondary">← Back to Doctors</a>
+</div>
+</body>
+</html>

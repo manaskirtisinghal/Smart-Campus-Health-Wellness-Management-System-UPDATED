@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Records — Smart Campus Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/student/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/student/dashboard">Dashboard</a>
+        <a href="/student/appointments">Appointments</a>
+        <a href="/student/records" class="active">Records</a>
+        <a href="/student/prescriptions">Prescriptions</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>🩺 My Medical Records</h2>
+    </div>
+
+    <div class="card">
+        <% if (records.length === 0) { %>
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p>No medical records available yet.</p>
+            </div>
+        <% } else { %>
+            <p class="result-count"><%= records.length %> record(s) found</p>
+            <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Doctor</th>
+                        <th>Diagnosis</th>
+                        <th>Blood Pressure</th>
+                        <th>Temp (°F)</th>
+                        <th>Weight (kg)</th>
+                        <th>Remarks</th>
+                        <th>Follow Up</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% records.forEach(r => { %>
+                    <tr>
+                        <td><%= r.appointment_date_display %></td>
+                        <td>Dr. <%= r.doctor_name %></td>
+                        <td><strong><%= r.diagnosis %></strong></td>
+                        <td><%= r.blood_pressure || 'N/A' %></td>
+                        <td><%= r.temperature || 'N/A' %></td>
+                        <td><%= r.weight_kg || 'N/A' %></td>
+                        <td><%= r.remarks || 'N/A' %></td>
+                        <td>
+                            <% if (r.follow_up_required === 'YES') { %>
+                                <span class="badge badge-pending">⚠ YES</span>
+                            <% } else { %>
+                                <span style="color:#888; font-size:13px;">No</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+        <% } %>
+    </div>
+</div>
+</body>
+</html>

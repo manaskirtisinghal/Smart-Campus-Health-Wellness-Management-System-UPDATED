@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students — Admin</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/students" class="active">Students</a>
+        <a href="/admin/doctors">Doctors</a>
+        <a href="/admin/health-alerts">Health Alerts</a>
+        <a href="/admin/report">Report</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>👩‍🎓 Student Management</h2>
+    </div>
+
+    <div class="card">
+        <form method="GET" action="/admin/students" class="filter-bar" style="padding:0; background:none; border:none; margin-bottom:16px;">
+            <div class="filter-group">
+                <label>Search by Name / Email</label>
+                <input type="text" name="search" value="<%= search %>" placeholder="Search students...">
+            </div>
+            <button type="submit" class="btn">🔍 Search</button>
+            <a href="/admin/students" class="btn btn-secondary">Reset</a>
+        </form>
+
+        <p class="result-count">Showing <%= students.length %> student(s)</p>
+
+        <% if (students.length === 0) { %>
+            <div class="empty-state"><div class="empty-icon">👤</div><p>No students found.</p></div>
+        <% } else { %>
+        <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Name</th><th>Gender</th><th>Blood Group</th>
+                    <th>Phone</th><th>Email</th><th>Hostel</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% students.forEach(s => { %>
+                <tr>
+                    <td><%= s.student_id %></td>
+                    <td><strong><%= s.full_name %></strong></td>
+                    <td><%= s.gender %></td>
+                    <td><span class="badge badge-booked"><%= s.blood_group || 'N/A' %></span></td>
+                    <td><%= s.phone %></td>
+                    <td><%= s.email %></td>
+                    <td><%= s.hostel_block || 'N/A' %></td>
+                    <td><a class="link-button btn-sm" href="/admin/students/<%= s.student_id %>">View Detail</a></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+</body>
+</html>

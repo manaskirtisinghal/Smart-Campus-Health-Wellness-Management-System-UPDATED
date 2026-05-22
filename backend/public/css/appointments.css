@@ -1,0 +1,38 @@
+table
+{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th
+{
+    background: #dfe6f0;
+    padding: 10px;
+}
+
+td
+{
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+.badge
+{
+    padding: 5px 10px;
+    border-radius: 20px;
+    color: white;
+}
+
+.booked { background: #2b6cb0; }
+.completed { background: #2f855a; }
+.cancelled { background: #c53030; }
+
+.btn-cancel
+{
+    background: #2b6cb0;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+}

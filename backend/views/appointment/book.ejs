@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment — Smart Campus Health</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/student/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/student/dashboard">Dashboard</a>
+        <a href="/student/appointments">My Appointments</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container" style="max-width:700px;">
+    <div class="page-header">
+        <h2>📅 Book an Appointment</h2>
+    </div>
+
+    <div class="card">
+        <div class="alert alert-info" style="margin-bottom:18px;">
+            <strong>Patient:</strong> <%= student.full_name %> &nbsp;|&nbsp; <strong>ID:</strong> <%= student.student_id %>
+        </div>
+
+        <% if (error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <form action="/appointments" method="POST">
+            <label for="department_filter">Filter by Department</label>
+            <select id="department_filter">
+                <option value="">All Departments</option>
+                <% departments.forEach(dept => { %>
+                    <option value="<%= dept.department_id %>"><%= dept.department_name %></option>
+                <% }) %>
+            </select>
+
+            <label for="doctor_id">Select Doctor *</label>
+            <select id="doctor_id" name="doctor_id" required>
+                <option value="">-- Select a Doctor --</option>
+                <% doctors.forEach(doc => { %>
+                    <option
+                        value="<%= doc.doctor_id %>"
+                        data-department="<%= doc.department_id %>">
+                        Dr. <%= doc.full_name %> — <%= doc.specialization %> (<%= doc.department_name %>)
+                    </option>
+                <% }) %>
+            </select>
+
+            <label for="appointment_date">Appointment Date *</label>
+            <input id="appointment_date" name="appointment_date" type="date" required>
+
+            <div id="slot-loading" style="display:none; color:#1565c0; font-size:13px; margin-bottom:8px;">
+                ⏳ Loading available slots...
+            </div>
+
+            <label for="appointment_time">Available Time Slots *</label>
+            <select id="appointment_time" name="appointment_time" required>
+                <option value="">Select doctor and date first</option>
+            </select>
+
+            <label for="reason">Reason for Visit *</label>
+            <textarea id="reason" name="reason" placeholder="Briefly describe your symptoms or reason for the visit..." required></textarea>
+
+            <button type="submit" class="btn btn-lg" style="width:100%;">✔ Confirm Booking</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const departmentFilter = document.getElementById("department_filter");
+    const doctorSelect     = document.getElementById("doctor_id");
+    const dateInput        = document.getElementById("appointment_date");
+    const slotSelect       = document.getElementById("appointment_time");
+    const slotLoading      = document.getElementById("slot-loading");
+
+    // Set min date to today
+    const today = new Date();
+    dateInput.min = today.toISOString().split("T")[0];
+
+    function filterDoctors() {
+        const selectedDept = departmentFilter.value;
+        doctorSelect.querySelectorAll("option").forEach((opt, i) => {
+            if (i === 0) { opt.hidden = false; return; }
+            opt.hidden = selectedDept && opt.dataset.department !== selectedDept;
+        });
+        doctorSelect.value = "";
+        slotSelect.innerHTML = `<option value="">Select doctor and date first</option>`;
+    }
+
+    async function loadSlots() {
+        const doctorId = doctorSelect.value;
+        const date     = dateInput.value;
+        if (!doctorId || !date) {
+            slotSelect.innerHTML = `<option value="">Select doctor and date first</option>`;
+            return;
+        }
+        slotLoading.style.display = "block";
+        slotSelect.innerHTML = `<option value="">Loading...</option>`;
+        try {
+            const res    = await fetch(`/appointments/slots?doctor_id=${doctorId}&date=${date}`);
+            const result = await res.json();
+            slotSelect.innerHTML = "";
+            if (!result.success || result.slots.length === 0) {
+                slotSelect.innerHTML = `<option value="">No slots available for this date</option>`;
+            } else {
+                result.slots.forEach(slot => {
+                    const opt = document.createElement("option");
+                    opt.value = slot;
+                    opt.textContent = slot.substring(0, 5);
+                    slotSelect.appendChild(opt);
+                });
+            }
+        } catch (e) {
+            slotSelect.innerHTML = `<option value="">Error loading slots. Try again.</option>`;
+        } finally {
+            slotLoading.style.display = "none";
+        }
+    }
+
+    departmentFilter.addEventListener("change", filterDoctors);
+    doctorSelect.addEventListener("change", loadSlots);
+    dateInput.addEventListener("change", loadSlots);
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Report — Admin</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        .revenue-box {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: white;
+            border-radius: 12px;
+            padding: 20px 24px;
+            text-align: center;
+        }
+        .revenue-box h3 { margin: 0 0 4px 0; font-size: 12px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.7px; }
+        .revenue-box p  { margin: 0; font-size: 30px; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard"><span class="brand-icon">🏥</span> Smart Campus Health System</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/students">Students</a>
+        <a href="/admin/doctors">Doctors</a>
+        <a href="/admin/health-alerts">Health Alerts</a>
+        <a href="/admin/report" class="active">Report</a>
+        <a href="/logout" class="navbar-logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h2>📋 System Report</h2>
+        <button onclick="window.print()" class="btn no-print">🖨 Print Report</button>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="grid grid-4">
+        <div class="stat-box blue">
+            <h3>Students</h3>
+            <p><%= stats.totalStudents %></p>
+        </div>
+        <div class="stat-box teal">
+            <h3>Doctors</h3>
+            <p><%= stats.totalDoctors %></p>
+        </div>
+        <div class="stat-box green">
+            <h3>Completed</h3>
+            <p><%= stats.completedAppts %></p>
+        </div>
+        <div class="stat-box red">
+            <h3>Cancelled</h3>
+            <p><%= stats.cancelledAppts %></p>
+        </div>
+    </div>
+
+    <!-- Revenue Summary -->
+    <div class="grid grid-3">
+        <div class="revenue-box">
+            <h3>Total Revenue</h3>
+            <p>₹<%= Number(stats.totalRevenue).toFixed(2) %></p>
+        </div>
+        <div style="background:linear-gradient(135deg,#1565c0,#1976d2); color:white; border-radius:12px; padding:20px 24px; text-align:center;">
+            <h3 style="margin:0 0 4px 0; font-size:12px; opacity:0.85; text-transform:uppercase; letter-spacing:0.7px;">Paid</h3>
+            <p style="margin:0; font-size:30px; font-weight:700;">₹<%= Number(stats.paidRevenue).toFixed(2) %></p>
+        </div>
+        <div style="background:linear-gradient(135deg,#c62828,#d32f2f); color:white; border-radius:12px; padding:20px 24px; text-align:center;">
+            <h3 style="margin:0 0 4px 0; font-size:12px; opacity:0.85; text-transform:uppercase; letter-spacing:0.7px;">Unpaid</h3>
+            <p style="margin:0; font-size:30px; font-weight:700;">₹<%= Number(stats.unpaidRevenue).toFixed(2) %></p>
+        </div>
+    </div>
+
+    <!-- Doctor Performance -->
+    <div class="card">
+        <div class="card-title">👨‍⚕️ Doctor Performance</div>
+        <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr><th>Doctor</th><th>Specialization</th><th>Department</th><th>Total Appointments</th><th>Completed</th><th>Completion Rate</th></tr>
+            </thead>
+            <tbody>
+                <% topDoctors.forEach(d => { %>
+                <tr>
+                    <td><strong>Dr. <%= d.full_name %></strong></td>
+                    <td><%= d.specialization %></td>
+                    <td><%= d.department_name %></td>
+                    <td><%= d.total_appointments %></td>
+                    <td><%= d.completed %></td>
+                    <td>
+                        <% const rate = d.total_appointments > 0 ? Math.round((d.completed / d.total_appointments)*100) : 0; %>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div style="flex:1; height:6px; background:#eee; border-radius:3px; overflow:hidden;">
+                                <div style="width:<%= rate %>%; height:100%; background:#2e7d32; border-radius:3px;"></div>
+                            </div>
+                            <span style="font-size:12px; font-weight:700; color:#2e7d32;"><%= rate %>%</span>
+                        </div>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <!-- Department Summary -->
+    <div class="card">
+        <div class="card-title">🏢 Department Summary</div>
+        <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr><th>Department</th><th>Total</th><th>Completed</th><th>Cancelled</th></tr>
+            </thead>
+            <tbody>
+                <% deptReport.forEach(d => { %>
+                <tr>
+                    <td><strong><%= d.department_name %></strong></td>
+                    <td><%= d.total || 0 %></td>
+                    <td><span class="badge badge-completed"><%= d.completed || 0 %></span></td>
+                    <td><span class="badge badge-cancelled"><%= d.cancelled || 0 %></span></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <!-- Prescription Payments -->
+    <div class="card">
+        <div class="card-title">💊 Prescription Payments</div>
+        <% if (prescriptionPayments.length === 0) { %>
+            <div class="empty-state"><p>No prescriptions found.</p></div>
+        <% } else { %>
+        <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr><th>Rx ID</th><th>Date</th><th>Student</th><th>Doctor</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                <% prescriptionPayments.forEach(p => { %>
+                <tr>
+                    <td>#<%= p.prescription_id %></td>
+                    <td><%= p.issued_date %></td>
+                    <td><%= p.student_name %></td>
+                    <td>Dr. <%= p.doctor_name %></td>
+                    <td>₹<%= Number(p.total_cost).toFixed(2) %></td>
+                    <td>
+                        <span class="badge badge-<%= p.payment_status === 'PAID' ? 'paid' : 'unpaid' %>">
+                            <%= p.payment_status %>
+                        </span>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+</body>
+</html>
